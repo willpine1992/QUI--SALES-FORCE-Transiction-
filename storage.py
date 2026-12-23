@@ -20,6 +20,7 @@ DEFAULT = {
     "opps": [],       # {"id", "company", "kind", "cur", "value", "link", "notes", "status", "date"}
     "income": [],     # {"id", "month", "src", "amount", "cur"}
     "radar": {},      # id da vaga do radar -> "added" | "discarded"
+    "trailhead": {},  # {"slug", "last", "checked", "hist": {data: números}, "auto": [itens já marcados]}
     "settings": {"usd": 5.5, "eur": 6.0, "goal": 11.0, "dark": True},
 }
 

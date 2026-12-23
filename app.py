@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import storage
+import trailhead
 from plano import (ALL_ITEMS, DEADLINE, INICIO, META_EXTERIOR, META_EXTRA, MOEDAS,
                    PHASES, SALARIO_ATUAL, STATUS, TIPOS)
 
@@ -299,6 +300,48 @@ INC = month_income()
 RADAR = storage.load_radar()
 db.setdefault("radar", {})
 RADAR_PEND = [r for r in RADAR["itens"] if db["radar"].get(r["id"]) not in ("added", "discarded")]
+
+# ───────────────────────── Trailhead ─────────────────────────
+TH_SLUG = trailhead.slug_from(S.get("trailhead") or storage.secret("TRAILHEAD") or "")
+
+
+@st.cache_data(ttl=3 * 3600, show_spinner="Lendo seu perfil do Trailhead…")
+def th_fetch(slug):
+    return trailhead.fetch(slug)
+
+
+TH_DB = db.setdefault("trailhead", {})
+TH_DB.setdefault("hist", {})
+TH_DB.setdefault("auto", [])
+TH, TH_ERR, TH_STALE = None, "", False
+if TH_SLUG:
+    try:
+        TH = th_fetch(TH_SLUG)
+    except trailhead.TrailheadError as e:
+        TH_ERR = str(e)
+        if TH_DB.get("last") and TH_DB.get("slug") == TH_SLUG:
+            TH, TH_STALE = TH_DB["last"], True
+if TH and not TH_STALE:
+    _chg = False
+    _snap = {k: TH[k] for k in ("points", "badges", "superbadges", "trails", "rank")}
+    _snap["certs"] = sum(not c["expired"] for c in TH["certs"])
+    if TH_DB["hist"].get(TODAY.isoformat()) != _snap:
+        TH_DB["hist"][TODAY.isoformat()] = _snap
+        _chg = True
+    if TH_DB.get("last") != TH or TH_DB.get("slug") != TH_SLUG:
+        TH_DB["last"], TH_DB["slug"] = TH, TH_SLUG
+        _chg = True
+    TH_DB["checked"] = TODAY.isoformat()
+    _found = {"f0-2": TODAY.isoformat(), **trailhead.matches(TH)}   # perfil lido = perfil público
+    for _item, _when in _found.items():
+        if _item in TH_DB["auto"]:
+            continue   # já marcado uma vez: se você desmarcou, fica desmarcado
+        TH_DB["auto"].append(_item)
+        if not db["progress"].get(_item, {}).get("done"):
+            db["progress"][_item] = {"done": True, "at": _when or TODAY.isoformat(), "src": "trailhead"}
+        _chg = True
+    if _chg:
+        persist()
 GOAL = float(S["goal"])
 total_items = len(ALL_ITEMS)
 done_items = sum(done(i[1]) for i in ALL_ITEMS)
@@ -321,7 +364,9 @@ with h3:
     a, b = st.columns([3, 1.3], vertical_alignment="center")
     a.markdown(f'<div class="meta-top"><b>{done_items}/{total_items}</b> itens · <b>{num(stu["hours"].sum(), 1)}h</b> estudadas<br>'
                f'hoje {TODAY:%d/%m/%Y} · <b>{days_left}</b> dias até 23/09/2027 · '
-               f'{"salvo no Supabase" if BACKEND == "supabase" else "salvo neste computador"}</div>', unsafe_allow_html=True)
+               f'{"salvo no Supabase" if BACKEND == "supabase" else "salvo neste computador"}'
+               + (f'<br>Trailhead: <b>{escape(TH["rank"])}</b> · <b>{num(TH["points"])}</b> pts · <b>{TH["badges"]}</b> badges'
+                  if TH else "") + '</div>', unsafe_allow_html=True)
 
     def _theme():
         S["dark"] = st.session_state.dark
@@ -551,7 +596,8 @@ with r3[3], card("renda"):
 
 # ───────────────────────── abas de edição ─────────────────────────
 st.write("")
-tabs = st.tabs(["Plano", "Registrar estudo", "Oportunidades", "Radar de vagas", "Renda e câmbio", "Regras e riscos"])
+tabs = st.tabs(["Plano", "Registrar estudo", "Oportunidades", "Radar de vagas", "Renda e câmbio", "Regras e riscos",
+                 "Trailhead"])
 
 
 def new_id():
@@ -846,3 +892,120 @@ with tabs[5]:
 
 <span style="color:var(--mu);font-size:12px">Nomes de certificações, preços (≈ US$ 200 por exame) e regras mudam: confira no site oficial da Salesforce antes de agendar.</span>
 """, unsafe_allow_html=True)
+
+
+# ───────────────────────── aba Trailhead ─────────────────────────
+def _th_slug():
+    S["trailhead"] = trailhead.slug_from(st.session_state.get("th_link", ""))
+    th_fetch.clear()
+    persist()
+
+
+def _th_refresh():
+    th_fetch.clear()
+
+
+with tabs[6]:
+    if not TH_SLUG:
+        with card("th_setup"):
+            head("Conectar seu perfil do Trailhead",
+                 "Cole o link do seu perfil público. Não precisa de senha: o painel só lê o que o perfil já mostra.")
+            c1, c2 = st.columns([4, 1], vertical_alignment="bottom")
+            c1.text_input("Link do perfil", key="th_link", placeholder="https://www.salesforce.com/trailblazer/seu-usuario")
+            c2.button("Conectar", key="b_th", on_click=_th_slug, type="primary", width="stretch")
+    else:
+        if TH_ERR:
+            st.warning(f"Não consegui ler o Trailhead agora ({TH_ERR})."
+                       + (" Mostrando a última leitura salva." if TH_STALE else ""))
+        if TH:
+            hist = TH_DB["hist"]
+            dates = sorted(hist)
+            prev = next((hist[d] for d in reversed(dates) if d <= (TODAY - dt.timedelta(days=7)).isoformat()),
+                        hist[dates[0]] if dates else None)
+            active_c = [c for c in TH["certs"] if not c["expired"]]
+
+            def _delta(k):
+                return TH[k] - (prev or {}).get(k, TH[k])
+
+            K2 = st.columns(5)
+            nxt = ""
+            if TH.get("next_rank"):
+                fp = max(0, (TH.get("next_points") or 0) - TH["points"])
+                fb = max(0, (TH.get("next_badges") or 0) - TH["badges"])
+                nxt = f"→ {escape(TH['next_rank'])}: faltam {num(fp)} pts · {fb} badges"
+            boxes = [
+                ("Rank", C["cyan"], "", escape(TH["rank"] or "—"), nxt or "rank máximo"),
+                ("Pontos", C["lime"], pill(_delta("points"), f"+{num(_delta('points'))} em 7 dias"),
+                 num(TH["points"]), "pontos acumulados"),
+                ("Badges", C["purple"], pill(_delta("badges"), f"+{_delta('badges')} em 7 dias"),
+                 str(TH["badges"]), f"{TH['trails']} trilhas concluídas"),
+                ("Superbadges", C["orange"], "", str(TH["superbadges"]), "meta da fase Código: 2"),
+                ("Certificações", C["pink"], "", str(len(active_c)), "ativas · Admin até mar, PD1 até jun"),
+            ]
+            for n, (col, (lab, colr, pl, val, sub)) in enumerate(zip(K2, boxes)):
+                with col, card(f"th_k{n}"):
+                    st.markdown(f'<div class="kh"><span><span class="dot" style="background:{colr};box-shadow:0 0 10px {colr}"></span>{lab}</span>{pl}</div>'
+                                f'<div class="kv">{val}</div><div class="ks">{sub}</div>', unsafe_allow_html=True)
+
+            a, b = st.columns([1.4, 1])
+            with a, card("th_evo"):
+                head("Evolução no Trailhead", "Uma leitura por dia, salva automaticamente quando você abre o painel")
+                if len(dates) < 2:
+                    st.markdown('<div class="empty">O gráfico começa a aparecer a partir do segundo dia de leitura.</div>',
+                                unsafe_allow_html=True)
+                else:
+                    xs = [dt.date.fromisoformat(d) for d in dates]
+                    fig = go.Figure()
+                    fig.add_trace(go.Scatter(x=xs, y=[hist[d]["points"] for d in dates], name="Pontos", mode="lines+markers",
+                                             line=dict(color=C["lime"], width=2.4), fill="tozeroy", fillcolor=rgba(C["lime"], .12)))
+                    fig.add_trace(go.Scatter(x=xs, y=[hist[d]["badges"] for d in dates], name="Badges", mode="lines+markers",
+                                             line=dict(color=C["purple"], width=2.4), yaxis="y2"))
+                    base(fig, 260)
+                    fig.update_layout(showlegend=True, legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+                                      margin=dict(t=30, r=8),
+                                      yaxis2=dict(overlaying="y", side="right", showgrid=False, rangemode="tozero",
+                                                  tickfont=dict(color=C["purple"]), automargin=True))
+                    fig.update_yaxes(rangemode="tozero")
+                    show(fig)
+            with b, card("th_plano"):
+                head("Itens do plano que o Trailhead marca sozinho", "Marca uma vez; se você desmarcar, fica desmarcado")
+                found = {"f0-2": "", **trailhead.matches(TH)}
+                texts = {i[1]: i[2] for i in ALL_ITEMS}
+                ids = ["f0-2"] + list(trailhead.RULES)
+                ok_mark, no_mark = '<span style="color:var(--lime)">✓</span>', '<span class="tag">·</span>'
+                rows = "".join(f'<tr><td>{ok_mark if i in found else no_mark}</td>'
+                               f'<td class="it">{escape(texts.get(i, i))}</td></tr>' for i in ids)
+                st.markdown(f'<table class="tb"><tbody>{rows}</tbody></table>', unsafe_allow_html=True)
+
+            a, b = st.columns([1.4, 1])
+            with a, card("th_badges"):
+                head("Badges", f"{len(TH['awards'])} no perfil · os mais recentes primeiro")
+                if TH["awards"]:
+                    rows = "".join(
+                        f'<tr><td class="it">' + (f'<a href="{escape(w["url"])}" target="_blank" style="color:inherit">{escape(w["title"])} ↗</a>' if w["url"]
+                                                  else escape(w["title"]))
+                        + f'</td><td class="tag">{"superbadge" if w["type"] == "SUPERBADGE" else w["type"].lower()}</td></tr>'
+                        for w in TH["awards"][:40])
+                    st.markdown(f'<table class="tb"><tbody>{rows}</tbody></table>', unsafe_allow_html=True)
+                else:
+                    st.markdown('<div class="empty">Nenhum badge ainda. Comece pela trilha Admin Beginner.</div>',
+                                unsafe_allow_html=True)
+                    st.link_button("Abrir a trilha Admin Beginner ↗",
+                                   "https://trailhead.salesforce.com/content/learn/trails/force_com_admin_beginner")
+            with b, card("th_certs"):
+                head("Certificações")
+                if TH["certs"]:
+                    rows = "".join(f'<tr><td class="it">{escape(c["title"])}</td><td class="tag">{escape(c["status"])}</td>'
+                                   f'<td class="n tag">{escape(c["date"])}</td></tr>' for c in TH["certs"])
+                    st.markdown(f'<table class="tb"><tbody>{rows}</tbody></table>', unsafe_allow_html=True)
+                else:
+                    st.markdown('<div class="empty">Nenhuma ainda. A primeira meta é a Administrator, até 31/03.</div>',
+                                unsafe_allow_html=True)
+
+        c1, c2, c3 = st.columns([3, 1, 1], vertical_alignment="bottom")
+        c1.caption(f"Perfil: salesforce.com/trailblazer/{escape(TH_SLUG)} · lido de novo a cada 3 horas"
+                   + (f" · última leitura salva: {TH_DB.get('checked')}" if TH_DB.get("checked") else ""))
+        c2.button("Atualizar agora", key="b_th_ref", on_click=_th_refresh, width="stretch")
+        with c3.popover("Trocar perfil", width="stretch"):
+            st.text_input("Link do perfil", key="th_link")
+            st.button("Salvar", key="b_th2", on_click=_th_slug, type="primary")
