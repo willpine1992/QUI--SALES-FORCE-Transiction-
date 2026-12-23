@@ -384,8 +384,8 @@ kpis = [
     ("Renda extra no mês", C["orange"],
      pill(extra_now - prev_inc, (f"{100 * (extra_now - prev_inc) / prev_inc:+.0f}%" if prev_inc else "sem base")),
      f'<small style="margin:0 4px 0 0">R$</small>{num(extra_now)}', f"mês anterior: {brl(prev_inc)}", inc6),
-    ("Oportunidades ativas", C["pink"], pill(new_month, f"+{new_month} no mês"), f"{len(active)}",
-     f"{len(db['opps'])} no funil · {len(RADAR_PEND)} no radar", new_w),
+    ("Oportunidades", C["pink"], pill(new_month, f"+{new_month} no mês"), f"{len(active) + len(RADAR_PEND)}",
+     f"{len(active)} ativas no funil · {len(RADAR_PEND)} no radar", new_w),
 ]
 for n, (col, (lab, colr, pl, val, sub, series)) in enumerate(zip(K[:5], kpis)):
     with col, card(f"kpi{n}"):
@@ -605,6 +605,39 @@ with tabs[1]:
         else:
             st.markdown('<div class="empty">Nenhuma sessão ainda. Registre a primeira hoje.</div>', unsafe_allow_html=True)
 
+def radar_kind(tipo):
+    if "Freelance" in tipo or "Formação" in tipo:
+        return "Freelance"
+    if "Internacional" in tipo:
+        return "Internacional"
+    if tipo.startswith("PJ"):
+        return "PJ meio período"
+    return "CLT"
+
+
+def _radar(rid, action):
+    db["radar"][rid] = action
+    if action == "added":
+        r = next(x for x in RADAR["itens"] if x["id"] == rid)
+        db["opps"].append({"id": new_id(), "company": r["empresa"], "kind": radar_kind(r["tipo"]), "cur": r["moeda"],
+                           "value": 0.0, "link": r["url"], "notes": f'{r["titulo"]} · radar ({r["fonte"]})',
+                           "status": "Mapeada", "date": TODAY.isoformat(), "radar_id": rid})
+    persist()
+
+
+def _undo(rid):
+    if db["radar"].pop(rid, None) == "added":
+        db["opps"] = [o for o in db["opps"] if o.get("radar_id") != rid]
+    persist()
+
+
+def _add_many():
+    for rid in st.session_state.get("rad_pick", []):
+        if rid not in db["radar"]:
+            _radar(rid, "added")
+    st.session_state.rad_pick = []
+
+
 with tabs[2]:
     a, b = st.columns([1, 1.6])
     with a, st.form("f_opp", clear_on_submit=True):
@@ -652,18 +685,26 @@ with tabs[2]:
                 persist()
                 st.rerun()
         else:
-            st.markdown('<div class="empty">Nenhuma oportunidade ainda. A prospecção começa em junho, mas já dá para anotar ideias.</div>',
+            st.markdown('<div class="empty">Nenhuma oportunidade no funil ainda. Escolha abaixo as vagas do radar que quer acompanhar.</div>',
                         unsafe_allow_html=True)
 
-def radar_kind(tipo):
-    if "Freelance" in tipo or "Formação" in tipo:
-        return "Freelance"
-    if "Internacional" in tipo:
-        return "Internacional"
-    if tipo.startswith("PJ"):
-        return "PJ meio período"
-    return "CLT"
-
+    if RADAR_PEND:
+        with card("opp_radar"):
+            head(f"{len(RADAR_PEND)} vagas do radar esperando avaliação",
+                 "Encontradas a partir do seu currículo · marque as que quer acompanhar e adicione ao funil")
+            pend = sorted(RADAR_PEND, key=lambda r: -r["score"])
+            rows = "".join(
+                f'<tr><td class="n"><span class="hl">{r["score"]}</span></td>'
+                f'<td><a href="{escape(r["url"])}" target="_blank" style="color:inherit">{escape(r["titulo"])} ↗</a><br>'
+                f'<span class="tag">{escape(r["empresa"])} · {escape(r["trilha"])} · {escape(r["tipo"])}</span></td>'
+                f'<td class="tag">{escape(r["pagamento"])}</td></tr>' for r in pend)
+            st.markdown(f'<table class="tb"><thead><tr><th>Nota</th><th>Vaga</th><th>Pagamento</th></tr></thead>'
+                        f'<tbody>{rows}</tbody></table>', unsafe_allow_html=True)
+            labels = {r["id"]: f'{r["score"]} · {r["titulo"]} ({r["empresa"]})' for r in pend}
+            c1, c2 = st.columns([4, 1], vertical_alignment="bottom")
+            c1.multiselect("Adicionar ao funil", list(labels), format_func=labels.get, key="rad_pick",
+                           placeholder="Escolha uma ou mais vagas")
+            c2.button("Adicionar", key="b_rad_pick", on_click=_add_many, type="primary", width="stretch")
 
 with tabs[3]:
     TRILHA_COR = {"Ponte rápida": C["lime"], "Dados e BI": C["cyan"], "Salesforce": C["blue"],
@@ -692,19 +733,6 @@ with tabs[3]:
     sel_t = f1.multiselect("Trilhas", trilhas, default=trilhas, key="rad_t")
     min_s = f2.slider("Aderência mínima", 0, 100, 40, step=5, key="rad_s")
     show_all = f3.toggle("Mostrar já avaliadas", key="rad_all")
-
-    def _radar(rid, action):
-        db["radar"][rid] = action
-        if action == "added":
-            r = next(x for x in RADAR["itens"] if x["id"] == rid)
-            db["opps"].append({"id": new_id(), "company": r["empresa"], "kind": radar_kind(r["tipo"]), "cur": r["moeda"],
-                               "value": 0.0, "link": r["url"], "notes": f'{r["titulo"]} · radar ({r["fonte"]})',
-                               "status": "Mapeada", "date": TODAY.isoformat()})
-        persist()
-
-    def _undo(rid):
-        db["radar"].pop(rid, None)
-        persist()
 
     items = [r for r in RADAR["itens"] if r["trilha"] in sel_t and r["score"] >= min_s
              and (show_all or r in RADAR_PEND)]
