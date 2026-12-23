@@ -3,6 +3,7 @@
 Rodar:  streamlit run app.py
 """
 import datetime as dt
+import hmac
 import uuid
 from html import escape
 
@@ -17,15 +18,38 @@ from plano import (ALL_ITEMS, DEADLINE, INICIO, META_EXTERIOR, META_EXTRA, MOEDA
 st.set_page_config(page_title="Rumo Salesforce", page_icon=":material/signpost:",
                    layout="wide", initial_sidebar_state="collapsed")
 
+# ───────────────────────── senha (opcional) ─────────────────────────
+APP_PASSWORD = storage.secret("APP_PASSWORD")
+if APP_PASSWORD and not st.session_state.get("auth"):
+    _, mid, _ = st.columns([1, 1.2, 1])
+    with mid, st.form("login"):
+        st.markdown("#### Rumo Salesforce")
+        pw = st.text_input("Senha", type="password")
+        if st.form_submit_button("Entrar", width="stretch"):
+            if hmac.compare_digest(pw.encode(), str(APP_PASSWORD).encode()):
+                st.session_state.auth = True
+                st.rerun()
+            st.error("Senha incorreta.")
+    st.stop()
+
 # ───────────────────────── estado ─────────────────────────
+BACKEND = storage.backend()
 if "db" not in st.session_state:
-    st.session_state.db = storage.load()
+    try:
+        st.session_state.db = storage.load()
+    except storage.StorageError as e:
+        st.error(f"Não consegui carregar seus dados. Nada foi alterado. Detalhe: {e}")
+        st.button("Tentar de novo")
+        st.stop()
 db = st.session_state.db
 S = db["settings"]
 
 
 def persist():
-    storage.save(db)
+    try:
+        storage.save(db)
+    except storage.StorageError as e:
+        st.toast(f"Não salvou: {e}", icon=":material/error:")
 
 
 if "dark" not in st.session_state:
@@ -296,7 +320,8 @@ with h2:
 with h3:
     a, b = st.columns([3, 1.3], vertical_alignment="center")
     a.markdown(f'<div class="meta-top"><b>{done_items}/{total_items}</b> itens · <b>{num(stu["hours"].sum(), 1)}h</b> estudadas<br>'
-               f'hoje {TODAY:%d/%m/%Y} · <b>{days_left}</b> dias até 23/09/2027</div>', unsafe_allow_html=True)
+               f'hoje {TODAY:%d/%m/%Y} · <b>{days_left}</b> dias até 23/09/2027 · '
+               f'{"salvo no Supabase" if BACKEND == "supabase" else "salvo neste computador"}</div>', unsafe_allow_html=True)
 
     def _theme():
         S["dark"] = st.session_state.dark
