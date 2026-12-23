@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transição de carreira Salesforce</title>
+<meta name="claude:search" content="Painel pessoal para gerenciar uma transição de carreira da química para desenvolvimento Salesforce. Mostra uma linha do tempo por fases, checklists de estudo e certificações, registro de horas estudadas, funil de oportunidades de trabalho e controle de renda extra contra a meta. Parece um planner ou roadmap de carreira com rastreador de metas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#121211,#ededea);--pl:light-dark(#d8d8d4,#2c2c2a);--pl2:light-dark(#efefec,#232322);--mu:light-dark(#57574f,#a6a6a0);--y:#ffe600;--bad:light-dark(#a12a1a,#ff8a75)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:600;margin:0 0 6px}
+h3{font-size:20px;margin:0;font-weight:600}
+p{margin:0 0 12px;max-width:70ch}
+.mu{color:var(--mu)}
+small{font-size:13px}
+header{padding:28px 0 8px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px}
+.goals{margin-top:12px;font-size:17px}
+.count{text-align:right}
+.count b{display:block;font-size:clamp(44px,7vw,80px);line-height:1;font-weight:600;letter-spacing:-.02em}
+.tl{position:relative;margin:28px 0 8px}
+.tr{display:grid;grid-template-columns:170px 1fr;align-items:center;min-height:50px;border-top:1px solid var(--pl)}
+.tr:last-of-type{border-bottom:1px solid var(--pl)}
+.tr .lb{font-size:15px;font-weight:600;padding-right:10px;line-height:1.2}
+.tr .lb small{display:block;font-weight:400;color:var(--mu)}
+.trk{position:relative;height:50px}
+.bar{position:absolute;top:13px;bottom:13px;background:var(--pl);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.mo{display:grid;grid-template-columns:170px 1fr}
+.mo div{position:relative;height:22px}
+.mo span{position:absolute;font-size:13px;color:var(--mu);transform:translateX(-50%)}
+.ov{position:absolute;top:22px;bottom:0;left:170px;right:0;pointer-events:none}
+.ln{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--ink)}
+.ln em{position:absolute;bottom:100%;left:4px;font-style:normal;font-size:13px;white-space:nowrap;background:var(--bg);padding:0 4px}
+.dl{border-left:4px solid var(--y);margin-left:-2px}
+.dl em{background:var(--y);color:#111;font-weight:600;top:-1px;bottom:auto;transform:translateY(-100%)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--pl);margin:36px 0 0}
+.figs div{padding:16px 16px 16px 0}
+.figs b{display:block;font-size:34px;font-weight:600;line-height:1.1}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--pl)}
+nav .scroll{display:flex;gap:4px}
+nav a{color:var(--ink);text-decoration:none;padding:12px 14px;min-height:44px;font-weight:500}
+nav a:hover{background:var(--pl2)}
+#st{margin-left:auto;align-self:center;font-size:13px;color:var(--mu);white-space:nowrap;padding-left:12px}
+section.sec{padding:48px 0 16px}
+.ph{border-top:1px solid var(--pl);padding:20px 0}
+.ph summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:baseline}
+.ph summary::-webkit-details-marker{display:none}
+.ph summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.pct{font-size:28px;font-weight:600}
+.pbar{grid-column:1/-1;height:6px;background:var(--pl)}.pbar i{display:block;height:100%;background:var(--ink)}
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:2px 32px;margin-top:14px}
+.task{display:grid;grid-template-columns:28px 1fr;gap:6px;padding:9px 0;border-bottom:1px solid var(--pl2);cursor:pointer;align-items:start}
+.task input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+.task.done span{text-decoration:line-through;color:var(--mu)}
+.task small{display:block;color:var(--mu)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:32px 48px;margin-top:20px}
+form,.box{background:var(--pl2);padding:20px;display:grid;gap:12px;align-content:start}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:500}
+input,select,textarea{font:inherit;font-size:16px;padding:10px;min-height:44px;border:1px solid var(--mu);background:var(--bg);color:var(--ink);border-radius:0;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.x{background:none;color:var(--mu);padding:6px 10px;min-height:36px;font-weight:400}
+button.x:hover{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mu);border-bottom:1px solid var(--ink);padding:8px 8px 8px 0}
+td{border-bottom:1px solid var(--pl);padding:8px 8px 8px 0;vertical-align:top}
+td select{min-height:38px;padding:6px}
+.hb{display:grid;grid-template-columns:76px 1fr 72px;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.hb .t{position:relative;height:18px;background:var(--pl2)}
+.hb .t i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.hb .t s{position:absolute;top:-3px;bottom:-3px;border-left:2px solid var(--mu)}
+.hb b{text-align:right;font-weight:600}
+.empty{color:var(--mu);padding:12px 0}
+.big{font-size:40px;font-weight:600;line-height:1.1}
+ul.li{padding-left:20px;margin:0 0 12px}ul.li li{margin-bottom:6px;max-width:70ch}
+footer{padding:40px 0;color:var(--mu);font-size:13px}
+@media(max-width:600px){
+ .tr,.mo{grid-template-columns:92px 1fr}.ov{left:92px}.tr .lb{font-size:13px}.tr .lb small{display:none}
+ .mo span.odd{display:none}.count{text-align:left}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mu)}.stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="w">
+ <div class="top">
+  <div>
+   <small class="mu">Química → Desenvolvedor Salesforce</small>
+   <h1>Plano de transição de carreira</h1>
+   <div class="goals">Meta 1: <b>+R$ 5.000/mês</b> mantendo o emprego atual (R$ 5.200). Meta 2: <b>US$ ou € 5.000/mês</b>, e só então sair.</div>
+  </div>
+  <div class="count"><b id="days">–</b><span class="mu">dias até 23 set 2027, prazo da Meta 1</span></div>
+ </div>
+ <div class="tl" id="tl" aria-label="Linha do tempo das fases"></div>
+ <div class="figs" id="figs"></div>
+</header>
+
+<nav><div class="w scroll">
+ <a href="#plano">Plano</a><a href="#estudos">Estudos</a><a href="#oportunidades">Oportunidades</a><a href="#renda">Renda</a><a href="#regras">Regras e riscos</a>
+ <span id="st">conectando…</span>
+</div></nav>
+
+<main class="w">
+<section class="sec" id="plano">
+ <h2>O plano, fase por fase</h2>
+ <p class="mu">Marque cada item ao concluir; o progresso alimenta a linha do tempo lá em cima. Ritmo-base: 1h30 por dia útil + 4h no sábado, cerca de 11h por semana.</p>
+ <div id="phases"></div>
+</section>
+
+<section class="sec" id="estudos">
+ <h2>Horas de estudo</h2>
+ <p class="mu">Consistência vence intensidade. A barra cinza marca a meta semanal.</p>
+ <div class="cols">
+  <form id="fs">
+   <h3>Registrar sessão</h3>
+   <div class="row">
+    <label class="f">Data<input type="date" id="s-date" required></label>
+    <label class="f">Horas<input type="number" id="s-hours" min="0.25" max="16" step="0.25" value="1.5" required></label>
+   </div>
+   <label class="f">O que estudou<input id="s-topic" placeholder="ex.: Trailhead, Apex Triggers" required></label>
+   <button>Salvar sessão</button>
+  </form>
+  <div>
+   <h3>Últimas 8 semanas</h3>
+   <div id="weeks"></div>
+  </div>
+ </div>
+ <div style="margin-top:28px"><h3>Sessões recentes</h3><div id="slist"></div></div>
+</section>
+
+<section class="sec" id="oportunidades">
+ <h2>Funil de oportunidades</h2>
+ <p class="mu">Freelas, PJ meio período, vagas CLT e contratos internacionais. Valor = estimativa mensal.</p>
+ <div class="cols">
+  <form id="fo">
+   <h3>Nova oportunidade</h3>
+   <label class="f">Empresa ou cliente<input id="o-co" required></label>
+   <div class="row">
+    <label class="f">Tipo<select id="o-kind"><option>Freelance</option><option>PJ meio período</option><option>CLT</option><option>Internacional</option></select></label>
+    <label class="f">Moeda<select id="o-cur"><option>BRL</option><option>USD</option><option>EUR</option></select></label>
+    <label class="f">Valor mensal<input type="number" id="o-val" min="0" step="50"></label>
+   </div>
+   <label class="f">Link da vaga<input type="url" id="o-link" placeholder="https://"></label>
+   <label class="f">Notas<input id="o-notes"></label>
+   <button>Adicionar</button>
+  </form>
+  <div class="box" id="funnel"></div>
+ </div>
+ <div class="scroll" style="margin-top:24px"><table class="stack" id="otab"></table></div>
+</section>
+
+<section class="sec" id="renda">
+ <h2>Renda extra contra a meta</h2>
+ <p class="mu">Lance cada recebimento fora do emprego atual. Valores em dólar ou euro são convertidos pelo câmbio abaixo.</p>
+ <div class="cols">
+  <form id="fr">
+   <h3>Lançar recebimento</h3>
+   <div class="row">
+    <label class="f">Mês<input type="month" id="r-month" required></label>
+    <label class="f">Moeda<select id="r-cur"><option>BRL</option><option>USD</option><option>EUR</option></select></label>
+   </div>
+   <div class="row">
+    <label class="f">Fonte<input id="r-src" placeholder="ex.: freela Upwork" required></label>
+    <label class="f">Valor<input type="number" id="r-val" min="0" step="0.01" required></label>
+   </div>
+   <button>Lançar</button>
+  </form>
+  <div>
+   <h3>Por mês, em reais</h3>
+   <div id="months"></div>
+  </div>
+ </div>
+ <div class="cols">
+  <div class="box">
+   <h3>Câmbio e metas</h3>
+   <div class="row">
+    <label class="f">US$ em R$<input type="number" id="c-usd" step="0.01" min="0"></label>
+    <label class="f">€ em R$<input type="number" id="c-eur" step="0.01" min="0"></label>
+    <label class="f">Meta semanal (h)<input type="number" id="c-goal" step="0.5" min="1"></label>
+   </div>
+   <small class="mu">Atualize o câmbio de vez em quando; ele também converte a Meta 2.</small>
+   <div id="m2"></div>
+  </div>
+  <div class="box">
+   <h3>Quanto cobrar por hora</h3>
+   <label class="f">Horas por semana que você aguenta fora do emprego<input type="range" id="k-h" min="5" max="30" value="15"></label>
+   <div><span class="big" id="k-out">–</span><br><span class="mu" id="k-txt"></span></div>
+  </div>
+ </div>
+ <div style="margin-top:28px"><h3>Lançamentos</h3><div class="scroll"><table class="stack" id="rtab"></table></div></div>
+</section>
+
+<section class="sec" id="regras">
+ <h2>Regras, vantagens e riscos</h2>
+ <div class="cols">
+  <div>
+   <h3>Regra de saída do emprego atual</h3>
+   <ul class="li">
+    <li>Renda em dólar ou euro de pelo menos 5.000 por <b>3 meses seguidos</b>.</li>
+    <li>Reserva de emergência de <b>6 meses</b> de custo de vida guardada.</li>
+    <li>CNPJ e contabilidade prontos para receber do exterior.</li>
+    <li>Até lá: os dois trabalhos em paralelo. Não pedir demissão para estudar.</li>
+   </ul>
+   <h3>Sua vantagem de químico</h3>
+   <ul class="li">
+    <li>Raciocínio lógico, método e estruturação de dados: Apex e SOQL viram ferramenta nova, não forma nova de pensar.</li>
+    <li>Conhecimento de domínio raro: laboratório, qualidade, indústria e regulação. Use isso nos projetos de portfólio e mire em nichos como Life Sciences Cloud e Manufacturing Cloud.</li>
+    <li>Escrita técnica (laudos, relatórios): ótima base para documentação e READMEs em inglês.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Riscos e como reduzir</h3>
+   <ul class="li">
+    <li><b>Contrato atual:</b> cláusula de exclusividade ou conflito de interesse pode impedir o segundo trabalho. Verificar na fase 0.</li>
+    <li><b>Conta das horas:</b> R$ 5.000 a R$ 50/h são 100 horas por mês, ou cerca de 23h por semana além do emprego. Por isso a Meta 1 depende de subir o valor/hora ou de um contrato PJ fixo, não de freelas pequenos.</li>
+    <li><b>Primeiro contrato demora:</b> comece a prospectar em junho, antes da PD1, e não depois.</li>
+    <li><b>Plano B de ponte:</b> se em agosto o funil estiver fraco, abra uma renda de química (aulas particulares, consultoria técnica) enquanto o Salesforce amadurece.</li>
+    <li><b>Esgotamento:</b> 1 dia por semana sem estudo. Constância por 9 meses vale mais que picos.</li>
+   </ul>
+   <h3>O que mudou em relação ao roteiro do Gemini</h3>
+   <ul class="li">
+    <li>Entrou a certificação de <b>Administrator</b> no mês 3: freelas de admin são a ponte de renda mais rápida.</li>
+    <li>Prospecção começa em junho, junto com a PD1, para caber no prazo de setembro.</li>
+    <li>Portfólio com tema de laboratório, para transformar a química em diferencial.</li>
+    <li>Inglês tratado como trilha contínua desde a fase 0, porque é o que destrava a Meta 2.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+</main>
+<footer class="w">Datas de exame, nomes de certificações e preços mudam: confira no site oficial da Salesforce antes de agendar. Exames custam em torno de US$ 200 (reteste por cerca de US$ 100).</footer>
+
+<script>
+{
+const PH=[
+ {id:'f0',t:'Preparação',s:'dez–jan',a:'2026-12-23',b:'2027-01-10',g:'Montar a base: contrato, ferramentas, rotina e diagnóstico.',k:[
+  ['f0-1','Ler o contrato atual: cláusula de exclusividade ou conflito de interesse','Define se o 2º trabalho pode ser PJ, CLT ou só freela'],
+  ['f0-2','Criar conta no Trailhead e deixar o perfil Trailblazer público',''],
+  ['f0-3','Criar uma Developer Edition org gratuita',''],
+  ['f0-4','Criar conta no GitHub e instalar VS Code, Salesforce CLI e Salesforce Extension Pack',''],
+  ['f0-5','Bloquear na agenda 1h30 por dia útil + 4h no sábado','≈ 11h por semana'],
+  ['f0-6','Fazer um teste de nível de inglês e anotar o resultado','ex.: EF SET, gratuito'],
+  ['f0-7','Entrar nas comunidades: Trailblazer Community Brasil e grupos Salesforce no LinkedIn',''],
+  ['f0-8','Começar inglês diário: 20 min de escuta ou leitura técnica','Segue durante todo o plano']]},
+ {id:'f1',t:'Plataforma (Admin)',s:'jan–mar',a:'2027-01-11',b:'2027-03-31',g:'Entender como o Salesforce guarda dados e automatiza sem código. Fechar com a certificação Administrator.',k:[
+  ['f1-1','Trail Admin Beginner',''],
+  ['f1-2','Trail Admin Intermediate',''],
+  ['f1-3','Data Modeling: objetos, campos, relacionamentos',''],
+  ['f1-4','Segurança: perfis, permission sets, regras de compartilhamento',''],
+  ['f1-5','Automação com Flow (Record-Triggered e Screen Flows)',''],
+  ['f1-6','Relatórios e dashboards',''],
+  ['f1-7','Lógica de programação com Java básico (≈ 20h)','Apex é muito parecido com Java'],
+  ['f1-8','SQL básico (≈ 8h)','Ponte direta para o SOQL'],
+  ['f1-9','Projeto 1 "LabTrack": objetos Amostra, Análise, Equipamento e Laudo, com flows de aprovação e relatórios','Portfólio com cara de laboratório'],
+  ['f1-10','Simulados de Admin até acertar 80% ou mais',''],
+  ['f1-11','Certificação Salesforce Administrator','Meta: até 31 mar · ≈ US$ 200']]},
+ {id:'f2',t:'Código (Developer)',s:'abr–jun',a:'2027-04-01',b:'2027-06-30',g:'Apex, SOQL, testes e LWC. Fechar com a Platform Developer I.',k:[
+  ['f2-1','Apex Basics & Database + SOQL/SOSL',''],
+  ['f2-2','Triggers: padrão bulk e trigger handler',''],
+  ['f2-3','Testes Apex: cobertura de 75% ou mais e boas práticas',''],
+  ['f2-4','Apex assíncrono: Future, Queueable, Batch, Schedulable',''],
+  ['f2-5','Integrações: callouts REST e Named Credentials',''],
+  ['f2-6','JavaScript moderno, ES6+ (≈ 20h)',''],
+  ['f2-7','Lightning Web Components: básico e LWC chamando Apex',''],
+  ['f2-8','Pelo menos 2 superbadges (Apex e LWC)','Provam prática para recrutadores'],
+  ['f2-9','Projeto 2 "LabTrack v2": trigger que abre não-conformidade quando um resultado sai da especificação, painel em LWC e testes','No GitHub, README em inglês'],
+  ['f2-10','Simulados de PD1 até acertar 80% ou mais',''],
+  ['f2-11','Certificação Platform Developer I','Meta: até 30 jun · ≈ US$ 200']]},
+ {id:'f3',t:'Primeira renda extra',s:'jun–set',a:'2027-06-01',b:'2027-09-23',g:'Transformar certificações e portfólio em contrato. Meta: +R$ 5.000/mês até 23 de setembro.',k:[
+  ['f3-1','LinkedIn reposicionado, em PT e EN','"Salesforce Developer · Admin certified · background em laboratório"'],
+  ['f3-2','Currículo de 1 página em PT e EN',''],
+  ['f3-3','Perfis em Upwork, Workana e 99Freelas',''],
+  ['f3-4','Listar 30 consultorias parceiras Salesforce no Brasil e contatar todas','Foco em PJ meio período e alocação'],
+  ['f3-5','Ritmo de prospecção: 5 contatos ou propostas por semana','Registre tudo no funil abaixo'],
+  ['f3-6','Projeto real voluntário para uma ONG','Experiência que conta no currículo'],
+  ['f3-7','Primeiro trabalho pago, de qualquer valor','Meta: até 31 jul'],
+  ['f3-8','Revisão em agosto: funil fraco? Ativar o plano B de química',''],
+  ['f3-9','Renda extra somando R$ 5.000/mês ou mais','Meta: até 23 set']]},
+ {id:'f4',t:'Internacional',s:'set 27 → 2028',a:'2027-09-24',b:'2028-06-30',g:'Subir de nível e de moeda até US$ ou € 5.000/mês.',k:[
+  ['f4-1','Inglês: conversação 2 a 3 vezes por semana até B2+/C1',''],
+  ['f4-2','Certificação Platform Developer II ou JavaScript Developer I',''],
+  ['f4-3','Escolher um nicho: Life Sciences Cloud ou Manufacturing Cloud','Onde a química pesa a favor'],
+  ['f4-4','Acumular 12 meses de projetos reais com resultados mensuráveis',''],
+  ['f4-5','Abrir ou ajustar o CNPJ e contabilidade para receber do exterior',''],
+  ['f4-6','Candidaturas a vagas remotas internacionais (contrato direto ou via plataformas de contratação global)',''],
+  ['f4-7','Primeiro contrato de US$ ou € 5.000/mês ou mais',''],
+  ['f4-8','Cumprir a regra de saída: 3 meses de renda + reserva de 6 meses','Só então sair do emprego atual']]}
+];
+const ALL=PH.flatMap(p=>p.k.map(k=>k[0]));
+const S={progress:{},studies:{},opps:{},income:{},settings:{usd:5.5,eur:6,goal:11}};
+const $=i=>document.getElementById(i);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d||1)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const brl=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
+const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const ml=k=>{const[y,m]=k.split('-');return MN[m-1]+'/'+y.slice(2)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const toBRL=(v,c)=>(+v||0)*(c==='USD'?+S.settings.usd:c==='EUR'?+S.settings.eur:1);
+const done=id=>!!S.progress[id]?.done;
+const phPct=p=>Math.round(100*p.k.filter(k=>done(k[0])).length/p.k.length);
+
+let st='conectando…';
+const setSt=t=>{st=t;$('st').textContent=t};
+const dbP=(window.claude&&claude.use?claude.use('db'):Promise.resolve(null)).catch(()=>null);
+function save(col,id,obj){
+ if(col==='settings')Object.assign(S.settings,obj);else S[col][id]=obj;
+ render();
+ dbP.then(db=>{if(db)db.doc(col+'/'+id).set(obj).catch(()=>setSt('erro ao salvar'))});
+}
+function del(col,id){
+ delete S[col][id];render();
+ dbP.then(db=>{if(db)db.doc(col+'/'+id).delete().catch(()=>setSt('erro ao apagar'))});
+}
+
+const T0=pd('2026-12-01'),T1=pd('2028-07-01');
+const pos=d=>Math.max(0,Math.min(100,100*(d-T0)/(T1-T0)));
+function drawTL(){
+ let mo='';
+ for(let d=new Date(T0),i=0;d<T1;d.setMonth(d.getMonth()+1),i++)mo+=`<span class="${i%2?'odd':''}" style="left:${pos(new Date(d.getFullYear(),d.getMonth(),15))}%">${MN[d.getMonth()]}${d.getMonth()===0?' '+String(d.getFullYear()).slice(2):''}</span>`;
+ const rows=PH.map(p=>{const a=pos(pd(p.a)),b=pos(pd(p.b)),c=phPct(p);
+  return `<div class="tr"><div class="lb">${p.t}<small>${p.s} · ${c}%</small></div><div class="trk"><div class="bar" style="left:${a}%;width:${b-a}%" title="${c}% concluído"><i style="width:${c}%"></i></div></div></div>`}).join('');
+ const t=today();
+ $('tl').innerHTML=`<div class="mo"><div></div><div>${mo}</div></div>${rows}<div class="ov"><div class="ln" style="left:${pos(t)}%"><em>hoje</em></div><div class="ln dl" style="left:${pos(pd('2027-09-23'))}%"><em>23 set · +R$ 5 mil</em></div></div>`;
+}
+
+function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function monthIncome(){const m={};for(const r of Object.values(S.income)){m[r.month]=(m[r.month]||0)+toBRL(r.amount,r.cur)}return m}
+
+function figs(){
+ const n=ALL.filter(done).length,ws=weekStart(today());
+ const h=Object.values(S.studies).filter(s=>pd(s.date)>=ws).reduce((a,s)=>a+(+s.hours||0),0);
+ const t=today(),mk=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
+ const inc=monthIncome()[mk]||0;
+ const act=Object.values(S.opps).filter(o=>!['Fechada','Perdida'].includes(o.status)).length;
+ const F=[[n+' / '+ALL.length,'itens do plano concluídos'],[h.toLocaleString('pt-BR')+'h / '+S.settings.goal+'h','estudo nesta semana'],[brl(inc),'renda extra em '+ml(mk)+' · meta R$ 5.000'],[act,'oportunidades em andamento']];
+ $('figs').innerHTML=F.map(f=>`<div><b>${esc(f[0])}</b><span class="mu">${esc(f[1])}</span></div>`).join('');
+ $('days').textContent=Math.max(0,Math.round((pd('2027-09-23')-t)/864e5));
+}
+
+let openSet=null;
+function phases(){
+ const t=today();
+ if(!openSet){openSet=new Set();const cur=PH.find(p=>t>=pd(p.a)&&t<=pd(p.b))||PH.find(p=>phPct(p)<100)||PH[0];openSet.add(cur.id)}
+ $('phases').innerHTML=PH.map(p=>{const c=phPct(p);return `<details class="ph" data-p="${p.id}"${openSet.has(p.id)?' open':''}><summary><div><h3>${p.t} <span class="mu" style="font-weight:400">· ${p.s}</span></h3><span class="mu">${p.g}</span></div><span class="pct">${c}%</span><div class="pbar"><i style="width:${c}%"></i></div></summary><div class="tasks">${p.k.map(k=>`<label class="task${done(k[0])?' done':''}"><input type="checkbox" data-t="${k[0]}"${done(k[0])?' checked':''}><span>${k[1]}${k[2]?`<small>${k[2]}</small>`:''}</span></label>`).join('')}</div></details>`}).join('');
+}
+
+function studies(){
+ const g=+S.settings.goal||11,ws=weekStart(today()),rows=[];
+ for(let i=7;i>=0;i--){const a=new Date(ws);a.setDate(a.getDate()-7*i);const b=new Date(a);b.setDate(b.getDate()+7);
+  const h=Object.values(S.studies).filter(s=>{const d=pd(s.date);return d>=a&&d<b}).reduce((x,s)=>x+(+s.hours||0),0);rows.push([a,h])}
+ const mx=Math.max(g*1.3,...rows.map(r=>r[1]));
+ $('weeks').innerHTML=rows.map(([a,h])=>`<div class="hb"><span>${a.getDate()} ${MN[a.getMonth()]}</span><div class="t"><i style="width:${100*h/mx}%"></i><s style="left:${100*g/mx}%"></s></div><b>${h.toLocaleString('pt-BR')}h</b></div>`).join('');
+ const L=Object.entries(S.studies).sort((a,b)=>String(b[1].date).localeCompare(a[1].date)).slice(0,12);
+ const tot=Object.values(S.studies).reduce((x,s)=>x+(+s.hours||0),0);
+ $('slist').innerHTML=L.length?`<p class="mu">Total acumulado: <b>${tot.toLocaleString('pt-BR')}h</b></p><table class="stack"><thead><tr><th>Data</th><th>Horas</th><th>Tema</th><th></th></tr></thead><tbody>${L.map(([id,s])=>`<tr><td>${esc(s.date.split('-').reverse().join('/'))}</td><td>${esc(s.hours)}h</td><td>${esc(s.topic)}</td><td><button class="x" data-del="studies:${esc(id)}" aria-label="Apagar">Apagar</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhuma sessão ainda. Registre a primeira hoje.</div>';
+}
+
+const STS=['Mapeada','Aplicada','Entrevista','Proposta','Fechada','Perdida'];
+function opps(){
+ const L=Object.entries(S.opps).sort((a,b)=>String(b[1].date).localeCompare(a[1].date));
+ const c=STS.map(s=>[s,L.filter(([,o])=>o.status===s).length]),mx=Math.max(1,...c.map(x=>x[1]));
+ $('funnel').innerHTML='<h3>Por etapa</h3>'+c.map(([s,n])=>`<div class="hb"><span>${s}</span><div class="t"><i style="width:${100*n/mx}%"></i></div><b>${n}</b></div>`).join('');
+ $('otab').innerHTML=L.length?`<thead><tr><th>Empresa</th><th>Tipo</th><th>Valor/mês</th><th>Etapa</th><th>Notas</th><th></th></tr></thead><tbody>${L.map(([id,o])=>`<tr><td>${/^https:\/\//.test(o.link||'')?`<a href="${esc(o.link)}" target="_blank" rel="noopener" style="color:inherit">${esc(o.company)}</a>`:esc(o.company)}</td><td>${esc(o.kind)}</td><td>${o.value?esc(o.cur+' '+(+o.value).toLocaleString('pt-BR')):''}</td><td><select data-os="${esc(id)}" aria-label="Etapa">${STS.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></td><td>${esc(o.notes)}</td><td><button class="x" data-del="opps:${esc(id)}">Apagar</button></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Nenhuma oportunidade ainda. A prospecção começa em junho, mas pode anotar ideias desde já.</td></tr></tbody>';
+}
+
+function income(){
+ const m=monthIncome(),keys=Object.keys(m).sort();
+ let a=pd('2027-01-01'),last=keys.length?pd(keys[keys.length-1]+'-01'):pd('2027-12-01');
+ if(last<pd('2027-12-01'))last=pd('2027-12-01');
+ if(keys.length&&pd(keys[0]+'-01')<a)a=pd(keys[0]+'-01');
+ const ms=[];for(const d=new Date(a);d<=last;d.setMonth(d.getMonth()+1))ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));
+ const mx=Math.max(7000,...ms.map(k=>m[k]||0));
+ $('months').innerHTML=ms.map(k=>`<div class="hb"><span>${ml(k)}</span><div class="t"><i style="width:${100*(m[k]||0)/mx}%"></i><s style="left:${100*5000/mx}%"></s></div><b>${m[k]?brl(m[k]):'–'}</b></div>`).join('')+'<small class="mu">Linha cinza: meta de R$ 5.000.</small>';
+ const L=Object.entries(S.income).sort((a,b)=>String(b[1].month).localeCompare(a[1].month));
+ $('rtab').innerHTML=L.length?`<thead><tr><th>Mês</th><th>Fonte</th><th>Valor</th><th>Em R$</th><th></th></tr></thead><tbody>${L.map(([id,r])=>`<tr><td>${esc(ml(r.month))}</td><td>${esc(r.src)}</td><td>${esc(r.cur+' '+(+r.amount).toLocaleString('pt-BR'))}</td><td>${esc(brl(toBRL(r.amount,r.cur)))}</td><td><button class="x" data-del="income:${esc(id)}">Apagar</button></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Nenhum recebimento lançado ainda.</td></tr></tbody>';
+ $('m2').innerHTML=`<p style="margin:8px 0 0">Meta 2 hoje equivale a <b>${brl(5000*S.settings.usd)}</b> (US$) ou <b>${brl(5000*S.settings.eur)}</b> (€) por mês.</p>`;
+ for(const[k,f]of[['c-usd','usd'],['c-eur','eur'],['c-goal','goal']])if(document.activeElement!==$(k))$(k).value=S.settings[f];
+}
+
+function calc(){const h=+$('k-h').value,r=5000/(h*4.33);$('k-out').textContent='R$ '+Math.ceil(r)+'/h';$('k-txt').textContent=`para chegar a R$ 5.000 com ${h}h por semana (≈ ${Math.round(h*4.33)}h por mês)`}
+
+function render(){drawTL();figs();phases();studies();opps();income();}
+
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.t){save('progress',t.dataset.t,{done:t.checked,at:iso(today())});return}
+ if(t.dataset.os){const o=S.opps[t.dataset.os];if(o)save('opps',t.dataset.os,{...o,status:t.value});return}
+ const m={'c-usd':'usd','c-eur':'eur','c-goal':'goal'}[t.id];
+ if(m&&+t.value>0)save('settings','main',{...S.settings,[m]:+t.value});
+});
+document.addEventListener('toggle',e=>{const p=e.target.dataset?.p;if(p&&openSet){e.target.open?openSet.add(p):openSet.delete(p)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const[c,id]=b.dataset.del.split(':');del(c,id)});
+$('k-h').addEventListener('input',calc);
+$('fs').addEventListener('submit',e=>{e.preventDefault();save('studies',uid(),{date:$('s-date').value,hours:+$('s-hours').value,topic:$('s-topic').value.trim()});$('s-topic').value='';});
+$('fo').addEventListener('submit',e=>{e.preventDefault();save('opps',uid(),{company:$('o-co').value.trim(),kind:$('o-kind').value,cur:$('o-cur').value,value:+$('o-val').value||0,link:$('o-link').value.trim(),notes:$('o-notes').value.trim(),status:'Mapeada',date:iso(today())});e.target.reset();});
+$('fr').addEventListener('submit',e=>{e.preventDefault();save('income',uid(),{month:$('r-month').value,src:$('r-src').value.trim(),amount:+$('r-val').value,cur:$('r-cur').value});$('r-src').value='';$('r-val').value='';});
+
+$('s-date').value=iso(today());
+$('r-month').value=iso(today()).slice(0,7);
+calc();render();
+
+const timer=setTimeout(()=>setSt('sem resposta do banco: o que você marcar pode não ficar salvo'),10000);
+dbP.then(db=>{
+ if(!db){clearTimeout(timer);setSt('salvamento indisponível nesta visualização');return}
+ for(const col of['progress','studies','opps','income','settings']){
+  db.collection(col).onSnapshot(s=>{
+   clearTimeout(timer);
+   const o={};s.docs.forEach(d=>{o[d.id]=d.data()});
+   if(col==='settings')Object.assign(S.settings,o.main||{});else S[col]=o;
+   setSt('salvo na nuvem');render();
+  },()=>{clearTimeout(timer);setSt('erro ao ler dados')});
+ }
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('form input,form textarea,form select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
